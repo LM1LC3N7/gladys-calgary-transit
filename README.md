@@ -91,3 +91,5 @@ conventions.
 - Code: Apache License 2.0. Parts of `src/devices/` are adapted from
   [prohand/gladys-transport-commun-lyonnais](https://github.com/prohand/gladys-transport-commun-lyonnais)
   (Apache-2.0), see [NOTICE](NOTICE).
+
+Calgary Transit and its logo are trademarks of The City of Calgary. This integration is unofficial and is not affiliated with, endorsed or sponsored by The City of Calgary.

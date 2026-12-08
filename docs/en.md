@@ -136,3 +136,5 @@ of a line.
 - Directions: [Transitous](https://transitous.org/sources/), a free community
   service, from the Calgary Transit data.
 - Integration code: Apache 2.0 licence.
+
+Calgary Transit and its logo are trademarks of The City of Calgary. This integration is unofficial and is not affiliated with, endorsed or sponsored by The City of Calgary.

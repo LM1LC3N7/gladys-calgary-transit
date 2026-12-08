@@ -139,3 +139,5 @@ changent pas l'état d'une ligne.
 - Directions : [Transitous](https://transitous.org/sources/), un service
   communautaire gratuit, à partir des données de Calgary Transit.
 - Code de l'intégration : licence Apache 2.0.
+
+Calgary Transit et son logo sont des marques de The City of Calgary. Cette intégration est non officielle, sans lien avec The City of Calgary ni approuvée par The City of Calgary.
