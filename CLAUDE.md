@@ -101,6 +101,11 @@ cards.
   a stop of its own, one per direction ("EB City Hall/Bow Valley College
   (Free Fare Zone)"). `gtfs/stops.json` holds `[code, name, lat, lon, ids,
 query]`.
+- **Stops gone from the GTFS**: `update-stops` keeps every key in place. One whose
+  stop_ids the GTFS has no more goes in `retired` of `gtfs/stops.json`: never
+  proposed, still read, "Stop no longer served" once neither the real time nor Transitous has it
+  (2026-12-31: 6,318 codes, 7 of them retired). Merely suspended stops, still in the GTFS, are not retired.
+  `npm run update-stops -- <file.zip>` reads a local archive.
 - **Routes**: `route_id` is versioned, `<short name>-<service version>`
   ("201-20786" and "201-20801" are both the Red Line); the real-time feeds
   name the route by its short name ("201"). `gtfs/routes.json` maps both

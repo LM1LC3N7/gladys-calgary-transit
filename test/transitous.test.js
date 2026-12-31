@@ -113,6 +113,26 @@ test('scheduled departures have the shape of the real-time board', async () => {
   );
 });
 
+test('a stop hidden by a busy one drawn at the same point is asked again, once', async () => {
+  // 4587, SB Centre ST N @ Northmount DR N: its neighbour fills the answer within 1 m.
+  const own = stopTimesPayload(NOW, [{ minutes: 3, stopId: '4587' }]);
+  const other = stopTimesPayload(NOW, [{ minutes: 1, stopId: '9999' }]);
+  const read = async (first, second = own) => {
+    const calls = stubFetch({ 'radius=1&': first, 'radius=0&': second });
+    const departures = await stopTimes('4587', { count: 20 });
+    return [departures.length, calls.map(({ url }) => /&n=.*/.exec(url)[0])];
+  };
+  const around = '&n=20&radius=1&exactRadius=true';
+  const alone = '&n=20&radius=0&exactRadius=true';
+  assert.deepEqual(await read(other), [1, [around, alone]]);
+  // Not again when that one has nothing of the stop either.
+  assert.deepEqual(await read(other, other), [0, [around, alone]]);
+  // One departure of the stop is enough, and an empty answer is an answer.
+  const both = { stopTimes: [...other.stopTimes, ...own.stopTimes] };
+  assert.deepEqual(await read(both), [1, [around]]);
+  assert.deepEqual(await read({ stopTimes: [] }), [0, [around]]);
+});
+
 test('a stop description is cached for a day, and survives a failed refresh', async () => {
   const calls = stubFetch({
     '/v5/stoptimes': stopTimesPayload(NOW, [

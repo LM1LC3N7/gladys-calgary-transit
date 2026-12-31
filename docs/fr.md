@@ -119,14 +119,15 @@ changent pas l'état d'une ligne.
 
 ## En cas de problème
 
-| Message ou symptôme                                              | Que faire                                                                                                |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| « renseignez l'adresse de votre maison »                         | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez de nouveau la configuration.    |
-| « Gladys n'a pas partagé la position de votre maison »           | Réinstallez l'intégration et acceptez l'accès à la position, ou tapez des numéros d'arrêts.              |
-| Rien dans l'onglet Découverte                                    | Lisez le message de la page de configuration : il dit ce qui manque.                                     |
-| « L'arrêt … n'est pas dans la liste des arrêts Calgary Transit » | Vérifiez le numéro sur le panneau. Un arrêt tout neuf arrive avec la prochaine version de l'intégration. |
-| Un arrêt reste à 999                                             | Aucun passage prévu (la nuit), ou un filtre de ligne qui ne correspond à aucune ligne de l'arrêt.        |
-| Un passage n'a pas de direction                                  | Transitous ne connaissait pas encore ce trajet : la direction revient dans la journée.                   |
+| Message ou symptôme                                              | Que faire                                                                                                                                                                  |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « renseignez l'adresse de votre maison »                         | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez de nouveau la configuration.                                                                      |
+| « Gladys n'a pas partagé la position de votre maison »           | Réinstallez l'intégration et acceptez l'accès à la position, ou tapez des numéros d'arrêts.                                                                                |
+| Rien dans l'onglet Découverte                                    | Lisez le message de la page de configuration : il dit ce qui manque.                                                                                                       |
+| « L'arrêt … n'est pas dans la liste des arrêts Calgary Transit » | Vérifiez le numéro sur le panneau. Un arrêt tout neuf arrive avec la prochaine version de l'intégration.                                                                   |
+| Un arrêt reste à 999                                             | Aucun passage prévu (la nuit), ou un filtre de ligne qui ne correspond à aucune ligne de l'arrêt.                                                                          |
+| « Arrêt plus desservi »                                          | Le réseau a supprimé, déplacé ou suspendu cet arrêt. Choisissez-en un autre avec « Chercher un arrêt » ; l'appareil remarche tout seul si l'arrêt est de nouveau desservi. |
+| Un passage n'a pas de direction                                  | Transitous ne connaissait pas encore ce trajet : la direction revient dans la journée.                                                                                     |
 
 ## Vie privée, données et licences
 

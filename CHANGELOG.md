@@ -14,9 +14,20 @@ the notes of the version's GitHub Release.
 
 - The lines and directions given with a stop, by the stop search and in the suggestions, could be missing
   or incomplete next to a busy stop, for instance at 5148 (NB Centre ST S @ 4 AV S): Transitous also
-  answered for the stops around it, whose departures filled the list. Only the stop itself is asked now.
-  The departure times of your devices come from the real time and do not change; the number of requests
-  does not either.
+  answered for the stops around it, whose departures filled the list. Only the stop itself is asked now,
+  and once more when a busy stop drawn at the very same point still fills the answer (4545, 4587, 5796,
+  8418). The departure times of your devices come from the real time and do not change.
+- A stop Calgary Transit no longer serves said "No upcoming departure". The device, the dashboard card
+  and the scene action now say "Stop no longer served" (« Arrêt plus desservi »), and the stop search and
+  the nearby stops leave it out. Your device and its number stay, and it works again by itself if the
+  stop is served again. The 7 stops concerned: 2116, 2385, 2386, 2387, 2388, 2547 and 2548.
+- When Transitous does not know one of the platforms of a stop, the departures of the others are shown
+  instead of an error for the whole stop. When it knows none, the departures are said to be unavailable.
+
+### Changed
+
+- The stop list is up to date (timetable until 2027-03-14): 98 more stops. Every stop keeps its number:
+  your devices stay as they are.
 
 ## [0.1.7] - 2026-12-31
 

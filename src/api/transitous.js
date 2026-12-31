@@ -31,9 +31,41 @@ const DESCRIPTION_MAX_AGE_MS = 24 * 60 * 60_000;
 
 /** Error of the Transitous API. */
 export class TransitousError extends Error {
-  constructor(message) {
+  /**
+   * @param {string} message
+   * @param {number} [status] the HTTP status, when it answered
+   */
+  constructor(message, status) {
     super(message);
     this.name = 'TransitousError';
+    this.status = status;
+  }
+}
+
+/**
+ * The departures of a stop are unknown, which is not "no departure": Transitous
+ * does not know the stop, or the operator serves it no more (`retired`).
+ */
+export class DeparturesUnavailableError extends TransitousError {
+  /** @param {string} code the stop code */
+  constructor(code) {
+    const retired = stopByCode(code)?.retired === true;
+    super(`Stop ${code} ${retired ? 'is not served any more' : 'is unknown to Transitous'}`);
+    this.name = 'DeparturesUnavailableError';
+    this.retired = retired;
+    this.userMessage = retired
+      ? {
+          en: `Stop ${code} is no longer served: it was removed, moved or suspended. Choose another one with “Find a stop”, in the configuration.`,
+          fr: `L’arrêt ${code} n’est plus desservi : il a été supprimé, déplacé ou suspendu. Choisissez-en un autre avec « Chercher un arrêt », dans la configuration.`,
+        }
+      : {
+          en: `The timetable service (Transitous) does not know stop ${code} right now: departures unknown.`,
+          fr: `Le service d’horaires (Transitous) ne connaît pas l’arrêt ${code} pour l’instant : passages inconnus.`,
+        };
+    /** The same in a few words, for the summary of the device. */
+    this.summary = retired
+      ? { en: 'Stop no longer served', fr: 'Arrêt plus desservi' }
+      : { en: 'Timetable unavailable', fr: 'Horaire indisponible' };
   }
 }
 
@@ -42,7 +74,10 @@ async function getJson(path) {
     headers: { Accept: 'application/json' },
   });
   if (!response.ok) {
-    throw new TransitousError(`Transitous ${path.split('?')[0]} answered HTTP ${response.status}`);
+    throw new TransitousError(
+      `Transitous ${path.split('?')[0]} answered HTTP ${response.status}`,
+      response.status,
+    );
   }
   return response.json();
 }
@@ -112,6 +147,9 @@ export function tidyHeadsign(headsign, route) {
 // the quiet stop next to it would read as empty. One metre: some poles are drawn
 // two metres apart.
 const THIS_STOP_ONLY = '&radius=1&exactRadius=true';
+// The stops drawn at the very same point left out as well. Not asked first: it empties
+// the platforms Transitous ties to a station.
+const THIS_POINT_ONLY = '&radius=0&exactRadius=true';
 
 /**
  * Whether a code stands for a whole station: asked by one id, its departures leave
@@ -132,15 +170,23 @@ const isStation = (stop) => stop.ids.length > stop.query.length;
  */
 async function stopTimesAt(id, count, stop) {
   const ids = new Set(stop.ids);
-  const payload = await getJson(
-    `/v5/stoptimes?stopId=${encodeURIComponent(NETWORK.transitousPrefix + id)}&n=${count}` +
-      (isStation(stop) ? '' : THIS_STOP_ONLY),
-  );
+  const isOwn = ({ place } = {}) => !place?.stopId || ids.has(gtfsId(place.stopId));
+  const read = async (around) => {
+    const payload = await getJson(
+      `/v5/stoptimes?stopId=${encodeURIComponent(NETWORK.transitousPrefix + id)}&n=${count}${around}`,
+    );
+    return Array.isArray(payload?.stopTimes) ? payload.stopTimes : [];
+  };
+  let entries = await read(isStation(stop) ? '' : THIS_STOP_ONLY);
+  // A busy stop drawn at the same point fills the answer (4587, 4545): asked again, once.
+  if (entries.length > 0 && !isStation(stop) && !entries.some(isOwn)) {
+    entries = await read(THIS_POINT_ONLY);
+  }
   const departures = [];
-  for (const entry of Array.isArray(payload?.stopTimes) ? payload.stopTimes : []) {
+  for (const entry of entries) {
     if (entry?.cancelled || entry?.tripCancelled) continue;
     const place = entry?.place ?? {};
-    if (place.stopId && !ids.has(gtfsId(place.stopId))) continue;
+    if (!isOwn(entry)) continue;
     // A terminus: the trip ends here, nobody boards it.
     if (place.pickupType === 'NOT_ALLOWED') continue;
     const at = Date.parse(place.departure ?? place.arrival);
@@ -177,7 +223,12 @@ export async function stopTimes(code, { count = 10 } = {}) {
   if (!stop) {
     throw new TransitousError(`Stop ${code} is not in the stop table`);
   }
-  const lists = await Promise.all(stop.query.map((id) => stopTimesAt(id, count, stop)));
+  const reads = await Promise.allSettled(stop.query.map((id) => stopTimesAt(id, count, stop)));
+  // One id Transitous does not know (404), a quay taken away, leaves the others.
+  const failed = reads.find(({ reason }) => reason && reason.status !== 404);
+  if (failed) throw failed.reason;
+  const lists = reads.filter(({ status }) => status === 'fulfilled').map(({ value }) => value);
+  if (lists.length === 0) throw new DeparturesUnavailableError(code);
   return lists.flat().sort((a, b) => a.time - b.time);
 }
 
