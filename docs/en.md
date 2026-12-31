@@ -114,6 +114,19 @@ of a line.
 - **Read a line status**: returns the status, the Calgary Transit message and
   `normal` (true or false).
 
+**During an outage:** when Calgary Transit stops answering, the devices keep
+their last values for about 3 minutes (3 failed reads in a row at least). Then
+the stops show 999, an empty route and "No data right now", the lines
+`Unknown`, and the message of the configuration page says so, until the next
+good read. A line disrupted or restored meanwhile starts its scenes once, at
+that read.
+
+After a shorter outage, an alert can start **late**: "10 minutes" may start
+when the bus is 6 minutes away. In the message of your scene, use {{minutes}},
+the real wait, rather than a number typed by hand. Beyond 5 minutes,
+"Departure approaching" does not announce late the thresholds crossed
+meanwhile, and a bus already gone is never announced.
+
 ## Troubleshooting
 
 | Message or symptom                                | What to do                                                                                                                                               |

@@ -117,6 +117,19 @@ changent pas l'état d'une ligne.
 - **Lire l'état d'une ligne** : renvoie l'état, le message de Calgary Transit
   et `normal` (vrai ou faux).
 
+**Pendant une panne :** quand Calgary Transit ne répond plus, les appareils
+gardent leurs dernières valeurs environ 3 minutes (3 lectures en échec
+d'affilée au moins). Ensuite les arrêts affichent 999, une ligne vide et « Pas
+de données pour l'instant », les lignes `Inconnu`, et le message de la page de
+configuration le dit, jusqu'à la prochaine bonne lecture. Une ligne perturbée
+ou rétablie entre-temps lance ses scènes une fois, à cette lecture.
+
+Après une panne plus courte, une alerte peut partir **en retard** : « 10
+minutes » peut partir quand le bus est à 6 minutes. Dans le message de votre
+scène, utilisez {{minutes}}, l'attente réelle, plutôt qu'un nombre écrit à la
+main. Au-delà de 5 minutes, « Passage imminent » n'annonce pas en retard les
+seuils franchis entre-temps, et un bus déjà parti n'est jamais annoncé.
+
 ## En cas de problème
 
 | Message ou symptôme                                              | Que faire                                                                                                                                                                  |
